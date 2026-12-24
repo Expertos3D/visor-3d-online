@@ -1,0 +1,54 @@
+<div class="v" id="v">
+<header class="cab">
+ <button class="bt pri" id="abrir"><svg><use href="#i-abrir"/></svg><span>Abrir archivo</span></button>
+ <div class="nom"><b id="nom">Engranaje planetario</b><span id="sub">Modelo de ejemplo</span></div>
+ <div class="seg" id="modos" role="group" aria-label="Modo de dibujo"><button data-m="s" title="Sólido"><svg><use href="#i-solido"/></svg></button><button data-m="a" title="Sólido con aristas" class="on"><svg><use href="#i-aristas"/></svg></button><button data-m="m" title="Malla de triángulos"><svg><use href="#i-malla"/></svg></button><button data-m="x" title="Rayos X"><svg><use href="#i-rayos"/></svg></button></div>
+ <button class="bt ico" id="orto" title="Perspectiva o vista ortogonal"><svg><use href="#i-orto"/></svg></button>
+ <button class="bt ico" id="ajusta" title="Ajustar a la ventana (F)"><svg><use href="#i-ajusta"/></svg></button>
+ <button class="bt ico" id="foto" title="Guardar imagen"><svg><use href="#i-foto"/></svg></button>
+ <button class="bt ico" id="plena" title="Pantalla completa"><svg><use href="#i-plena"/></svg></button>
+</header>
+<nav class="rail" id="rail" aria-label="Herramientas">
+ <button data-h="info" class="on"><svg><use href="#i-piezas"/></svg>Piezas</button>
+ <button data-h="medir"><svg><use href="#i-medir"/></svg>Medir</button>
+ <button data-h="corte"><svg><use href="#i-corte"/></svg>Corte</button>
+ <button data-h="revisar"><svg><use href="#i-revisar"/></svg>Revisar</button>
+ <button data-h="imprimir"><svg><use href="#i-cama"/></svg>Imprimir</button>
+ <button data-h="comparar"><svg><use href="#i-comparar"/></svg>Comparar</button>
+ <button data-h="exportar"><svg><use href="#i-exportar"/></svg>Exportar</button>
+</nav>
+<main class="vis" id="vis">
+ <canvas id="gl"></canvas><canvas id="sob"></canvas>
+ <div class="cubo" id="cubo" aria-label="Cubo de vistas"><div id="cub"></div></div>
+ <div class="pista" id="pista" aria-live="polite"></div>
+ <div class="cotas" id="cotas"></div>
+ <div class="ley" id="ley" hidden></div>
+ <div class="capas" id="capas" hidden><input type="range" id="cap" min="1" step="1" aria-label="Capa"><output id="capo"></output></div>
+ <div class="nota" id="nota" hidden><input id="notat" maxlength="90" placeholder="Escribe la nota" aria-label="Texto de la nota"><button class="bt pri" id="notag">Guardar</button></div>
+ <div class="soltar" id="soltar" hidden><b>Suelta el archivo aquí</b><span>STL, 3MF, OBJ, STEP, IGES, GLB, FBX, IFC, DXF, G-code y más</span></div>
+ <div class="carga" id="carga" hidden><b id="cgt"></b><i><u id="cgb"></u></i><p id="cgp"></p><p id="cgs"></p><button class="bt" id="cgx">Cerrar</button></div>
+</main>
+<aside class="pan" id="pan"></aside>
+<input type="file" id="arch" multiple hidden><input type="file" id="arch2" multiple hidden>
+</div>
+<svg hidden><defs>
+<symbol id="i-abrir" viewBox="0 0 24 24"><path d="M3 7.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7L9.8 4.6A2 2 0 0 0 8.4 4H5a2 2 0 0 0-2 2zM12 17v-6m-2.7 2.5L12 10.8l2.7 2.7"/></symbol>
+<symbol id="i-solido" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2.6 20.2 7v10L12 21.4 3.8 17V7z" opacity=".55"/><path fill="currentColor" stroke="none" d="M12 12 3.8 7v10l8.2 4.4z"/></symbol>
+<symbol id="i-aristas" viewBox="0 0 24 24"><path d="M12 2.6 20.2 7v10L12 21.4 3.8 17V7zM3.8 7l8.2 4.6L20.2 7M12 11.6v9.8"/></symbol>
+<symbol id="i-malla" viewBox="0 0 24 24"><path d="M12 2.6 20.2 7v10L12 21.4 3.8 17V7zM3.8 7l8.2 4.6L20.2 7M12 11.6v9.8M3.8 7 12 21.4M20.2 7 12 21.4M12 2.6v9M3.8 17l8.2-5.4 8.2 5.4"/></symbol>
+<symbol id="i-rayos" viewBox="0 0 24 24"><path d="M12 2.6 20.2 7v10L12 21.4 3.8 17V7z"/><path stroke-dasharray="2.4 2.4" d="M3.8 17 12 12.4l8.2 4.6M12 12.4V2.6"/><circle cx="12" cy="12.4" r="2.6"/></symbol>
+<symbol id="i-orto" viewBox="0 0 24 24"><path d="M3 5l18 3.5v7L3 19zM9 6.2v11.6M15 7.3v9.4M3 12h18"/></symbol>
+<symbol id="i-ajusta" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4M12 8.2l3.4 1.9v3.8L12 15.8l-3.4-1.9v-3.8z"/></symbol>
+<symbol id="i-foto" viewBox="0 0 24 24"><path d="M4 8.5a1.5 1.5 0 0 1 1.5-1.5H8l1.3-2h5.4L16 7h2.5A1.5 1.5 0 0 1 20 8.500V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+<symbol id="i-plena" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></symbol>
+<symbol id="i-piezas" viewBox="0 0 24 24"><path d="M12 3l5 2.800v5.400L12 14l-5-2.800V5.800zM7 13.500l-4 2.200V19l4 2 4-2v-3.300M17 13.500l4 2.200V19l-4 2-4-2v-3.300"/></symbol>
+<symbol id="i-medir" viewBox="0 0 24 24"><path d="M3.500 15.500 15.500 3.500l5 5-12 12zM7 12l2 2M10 9l3 3M13 6l2 2"/></symbol>
+<symbol id="i-corte" viewBox="0 0 24 24"><path d="M12 3 5 6.800v8.400L12 19M12 3v18M15 5v2M15 10v2M15 15v2M18 7v2M18 12v2"/></symbol>
+<symbol id="i-revisar" viewBox="0 0 24 24"><path d="M12 3l7.500 2.800V11c0 4.800-3.200 8.300-7.500 10-4.300-1.700-7.500-5.200-7.500-10V5.800zM8.600 11.800l2.400 2.400 4.400-4.600"/></symbol>
+<symbol id="i-cama" viewBox="0 0 24 24"><path d="M3 17l9 4 9-4-9-4zM12 13V8M8.500 6.200 12 8l3.500-1.800L12 4.500zM8.500 6.200v4L12 12l3.500-1.800v-4"/></symbol>
+<symbol id="i-comparar" viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.800"/><circle cx="15" cy="12" r="5.800"/></symbol>
+<symbol id="i-exportar" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M4 16v2.500A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500V16"/></symbol>
+<symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></symbol>
+<symbol id="i-ojono" viewBox="0 0 24 24"><path d="M4 4l16 16M9.500 5.900A9 9 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a17 17 0 0 1-3 3.700M6.300 7.500A17 17 0 0 0 2.500 12S6 18.500 12 18.500a9 9 0 0 0 4-.9"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</defs></svg>
