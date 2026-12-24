@@ -22,7 +22,7 @@ uniform vec4 col;uniform mat3 V;uniform vec3 ojo;uniform int modo,ar,plano,tx,ca
 void main(){corta(w);vec3 g=normalize(cross(dFdx(w),dFdy(w)));vec3 v=orto==1?-dv:normalize(ojo-w);if(dot(g,v)<0.)g=-g;bool at=!gl_FrontFacing;vec3 n=(plano==1||dot(nn,nn)<.2)?g:normalize(nn);if(dot(n,g)<0.)n=-n;
  vec4 b=vec4(col.rgb*vc.rgb,col.a*vc.a);if(tx==1){vec4 q=texture(T,uv);b*=q;}if(rec>0.&&b.a<rec)discard;if(rec>0.)b.a=1.;
  vec3 r=b.rgb;float mm=me;
- if(modo==1){vec3 f=at?-g:g;float a=degrees(asin(clamp(-f.z,-1.,1.)));if(w.z>z0+tol&&a>90.-ang)r=mix(vec3(.98,.72,.15),vec3(.88,.13,.13),clamp((a-90.+ang)/max(ang,1.),0.,1.));else r=vec3(.72,.76,.82);mm=0.;}
+ if(modo==1){vec3 f=at?-g:g;float a=degrees(asin(clamp(-f.z,-1.,1.)));if(w.z>z0+tol&&a>ang+.25)r=mix(vec3(.98,.72,.15),vec3(.88,.13,.13),clamp((a-ang)/max(90.-ang,1.),0.,1.));else r=vec3(.72,.76,.82);mm=0.;}
  else if(modo==2){if(es<-.5)r=vec3(.75);else r=es<e0?mix(vec3(.72,.05,.10),vec3(.96,.45,.12),es/e0):calor(clamp(1.-clamp((es-e0)/(e1-e0),0.,1.)*.64-.28,0.,1.));mm=0.;}
  else if(modo==3){float d=es/e1;r=abs(es)<e0?vec3(.35,.75,.45):d>0.?mix(vec3(.98,.85,.3),vec3(.85,.1,.1),clamp(d,0.,1.)):mix(vec3(.35,.8,.95),vec3(.12,.2,.8),clamp(-d,0.,1.));mm=0.;}
  else if(modo==4){r=calor((w.z-z0)/max(z1-z0,1e-6)*.9+.05);mm=0.;}

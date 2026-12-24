@@ -39,6 +39,8 @@ function leeSTL(b,nom){
       if(va&&(!mg||a)){if(!C){C=new Uint8Array(nt*12);for(let q=0;q<C.length;q+=4){C[q]=def[0];C[q+1]=def[1];C[q+2]=def[2];C[q+3]=255;}}
         const x=a&31,y=a>>5&31,z=a>>10&31,c=mg?[x,y,z]:[z,y,x];for(let q=0;q<3;q++){const w=t*12+q*4;C[w]=c[0]*8.2;C[w+1]=c[1]*8.2;C[w+2]=c[2]*8.2;}}}
     return[{nombre:sinExt(nom),S,C}];}
+  /* binario con menos datos de los que anuncia: descarga o copia a medias */
+  if(nt>0&&84+50*nt>b.byteLength&&!/facet/i.test(cab)&&u.subarray(84,484).some(x=>x===0)){const f=x=>x.toLocaleString("es-ES");throw Error(`El archivo STL está incompleto: anuncia ${f(nt)} triángulos y solo contiene ${f(Math.max(0,Math.floor((b.byteLength-84)/50)))}. Vuelve a descargarlo o a exportarlo.`);}
   const t=new Tok(u),L=[];let a=null;
   while(t.ws()){const c=u[t.i]|32;
     if(c===118){t.sal();if(!a)L.push(a={nombre:sinExt(nom),s:crece(Float32Array)});a.s.a3(t.num(),t.num(),t.num());}
