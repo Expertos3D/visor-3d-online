@@ -25,7 +25,7 @@ También abre un ZIP o varios archivos a la vez.
 - **Piezas:** medidas, volumen, área, color, transparencia, aislar, vista explosionada y separar cuerpos sueltos.
 - **Medir:** distancias, diámetros, grosor de pared, ángulos, separación entre caras y área; notas; copia y CSV.
 - **Cortar:** planos X, Y, Z o paralelos a una cara, con la sección rellena y su área; contorno en SVG o DXF a tamaño real.
-- **Revisar:** aristas abiertas, mal unidas o invertidas, cuerpos, centro de masas, mapa de voladizos y mapa de grosor de pared.
+- **Revisar:** aristas abiertas, mal unidas o invertidas, vértices compartidos, cuerpos del revés o que se cruzan, centro de masas, mapa de voladizos y mapa de grosor de pared.
 - **Imprimir:** cabe o no en la cama, escala, giro, apoyar en una cara, peso y coste aproximados.
 - **Comparar:** superpone dos versiones y colorea la diferencia en milímetros.
 - **G-code:** recorrido por capas, con paredes, relleno y soportes en colores distintos.
