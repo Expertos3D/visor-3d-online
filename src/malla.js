@@ -143,10 +143,11 @@ function subdivide(P,lado,max){const s=crece(Float32Array),pl=[];const l2=lado*l
       pl.push([t[k],t[k+1],t[k+2],x,y,z,t[k3],t[k3+1],t[k3+2]],[x,y,z,t[k2],t[k2+1],t[k2+2],t[k3],t[k3+1],t[k3+2]]);}}
   return s.fin();}
 /* Espesor: rayo hacia dentro desde el centro de cada triángulo */
-function espesor(P,dg){const S=subdivide(P,dg/70,Math.max(26e4,Math.min(9e5,P.length/9))),T=arbol(P),n=S.length/9,E=new Float32Array(n),eps=dg*1e-5;let mn=1/0;
+/* E: −1 si el rayo no sale de la pieza, −2 si las dos caras forman más de 30° (cerca de una arista no hay pared que medir). Con más de «tope» triángulos se mide uno de cada k */
+function espesor(P,dg,T=arbol(P),tope=1/0){let S=subdivide(P,dg/70,Math.max(26e4,Math.min(9e5,P.length/9))),n=S.length/9;const k=Math.max(1,Math.ceil(n/tope)),eps=dg*1e-5;if(k>1){const m=Math.floor(n/k),q=new Float32Array(m*9);for(let i=0;i<m;i++)q.set(S.subarray(i*k*9,i*k*9+9),i*9);S=q;n=m;}const E=new Float32Array(n);
   for(let t=0,i=0;t<n;t++,i+=9){const ux=S[i+3]-S[i],uy=S[i+4]-S[i+1],uz=S[i+5]-S[i+2],vx=S[i+6]-S[i],vy=S[i+7]-S[i+1],vz=S[i+8]-S[i+2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z);if(!l){E[t]=-1;continue;}x/=l;y/=l;z/=l;
-    const d=T.rayo((S[i]+S[i+3]+S[i+6])/3-x*eps,(S[i+1]+S[i+4]+S[i+7])/3-y*eps,(S[i+2]+S[i+5]+S[i+8])/3-z*eps,-x||1e-12,-y||1e-12,-z||1e-12,eps,dg*2,1);E[t]=d<dg*2?d+eps:-1;}
-  return{S,E};}
+    const d=T.rayo((S[i]+S[i+3]+S[i+6])/3-x*eps,(S[i+1]+S[i+4]+S[i+7])/3-y*eps,(S[i+2]+S[i+5]+S[i+8])/3-z*eps,-x||1e-12,-y||1e-12,-z||1e-12,eps,dg*2,1);if(!(d<dg*2)){E[t]=-1;continue;}const j=T.rayo.t*9,ax=P[j+3]-P[j],ay=P[j+4]-P[j+1],az=P[j+5]-P[j+2],bx=P[j+6]-P[j],by=P[j+7]-P[j+1],bz=P[j+8]-P[j+2],nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;E[t]=nx*x+ny*y+nz*z<-.866*Math.hypot(nx,ny,nz)?d+eps:-2;}
+  return{S,E,k};}
 function desvio(PA,PB,dg){const S=subdivide(PA,dg/60,Math.max(16e4,Math.min(5e5,PA.length/9))),T=arbol(PB),n=S.length/9,E=new Float32Array(n);let mx=0,mn=0,sa=0,sd=0,sq=0;
   for(let t=0,i=0;t<n;t++,i+=9){const d=T.cerca((S[i]+S[i+3]+S[i+6])/3,(S[i+1]+S[i+4]+S[i+7])/3,(S[i+2]+S[i+5]+S[i+8])/3);E[t]=d;if(d>mx)mx=d;if(d<mn)mn=d;const ux=S[i+3]-S[i],uy=S[i+4]-S[i+1],uz=S[i+5]-S[i+2],vx=S[i+6]-S[i],vy=S[i+7]-S[i+1],vz=S[i+8]-S[i+2],a=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx);sa+=a;sd+=a*Math.abs(d);sq+=a*d*d;}
   return{S,E,mx,mn,media:sd/sa,rms:Math.sqrt(sq/sa)};}
@@ -183,6 +184,7 @@ if(enWorker){let deco=null,mani=null;
     else if(op==="fondo"){const av=(paso,f)=>postMessage({id,paso,f});av("Uniendo vértices",0);const t=topo(d.P,{fondo:1});if(t.grande)throw Error("la malla es demasiado grande para revisarla");env(id,Diagnostico.analiza(d.P,t,av));}
     else if(op==="repara"){const r=await Reparacion.repara(d.P,d.W,d.C||null,d.UV||null,d.dia,d.o,MANI,(paso,f)=>postMessage({id,paso,f})),t=r.T;delete r.T;env(id,t?{...r,T:1,N:t.N,W:t.W,A:t.A,inf:t.inf}:r);}
     else if(op==="espesor")env(id,espesor(d.P,d.dg));
+    else if(op==="informe")env(id,Informe.analiza(d.P,d.W,(paso,f)=>postMessage({id,paso,f})));
     else if(op==="desvio")env(id,desvio(d.A,d.B,d.dg));
     else throw Error("operación desconocida: "+op);
   }catch(x){postMessage({id,e:String(x&&x.message||x||"error desconocido")});}};}
