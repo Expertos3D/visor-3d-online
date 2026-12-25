@@ -7,7 +7,7 @@ const P10=Array.from({length:23},(_,i)=>10**i);
 class Tok{
   constructor(b){this.u=b instanceof Uint8Array?b:new Uint8Array(b);this.i=0;this.n=this.u.length;}
   ws(){const u=this.u;while(this.i<this.n){const c=u[this.i];if(c<=32||c===44)this.i++;else break;}return this.i<this.n;}
-  esp(){const u=this.u;while(this.i<this.n){const c=u[this.i];if(c===32||c===9||c===13)this.i++;else break;}return this.i<this.n&&u[this.i]!==10;}
+  esp(){const u=this.u;while(this.i<this.n){const c=u[this.i];if(c<=32&&c!==10)this.i++;else break;}return this.i<this.n&&u[this.i]!==10;}
   num(){this.ws();const u=this.u,n=this.n;let i=this.i,c=u[i],s=1,m=0,d=0,k=0,ex=0,hay=0;
     if(c===45){s=-1;c=u[++i];}else if(c===43)c=u[++i];
     while(i<n&&c>=48&&c<=57){if(d<17){m=m*10+c-48;if(m)d++;}else ex++;hay=1;c=u[++i];}
@@ -26,6 +26,10 @@ const ext=n=>{const m=/\.([a-z0-9]+)$/i.exec(n);return m?m[1].toLowerCase():"";}
 const base=n=>decodeURIComponent(n.replace(/%(?![0-9a-f]{2})/gi,"%25")).replace(/\\/g,"/").split("/").pop().toLowerCase();
 const sinExt=n=>n.split(/[\\/]/).pop().replace(/\.[^.]+$/,"");
 const hex=(h,a=1)=>{h=h.replace("#","");return[parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255,h.length>7?parseInt(h.slice(6,8),16)/255:a];};
+
+/* Los formatos de texto con marca de final permiten saber si el archivo se ha quedado a medias */
+const CORTO="El archivo no llega hasta el final: puede faltar parte del modelo. Vuelve a descargarlo o a exportarlo.";
+const acabaEn=(u,re)=>re.test(DEC.decode(u.subarray(Math.max(0,u.length-4096))));
 
 /* ---------- STL ---------- */
 function leeSTL(b,nom){
@@ -49,7 +53,7 @@ function leeSTL(b,nom){
     else if(c===115){t.sal();const r=t.resto();L.push(a={nombre:r.slice(0,60)||sinExt(nom),s:crece(Float32Array)});}
     else t.sal();}
   const r=L.filter(p=>p.s.n>8).map(p=>{const S=p.s.fin();return{nombre:p.nombre,S:S.subarray(0,S.length-S.length%9)};});
-  if(!r.length)throw Error("El archivo STL está vacío o dañado.");return r;
+  if(!r.length)throw Error("El archivo STL está vacío o dañado.");if(!acabaEn(u,/end\s*solid/i))r.avisos=[CORTO];return r;
 }
 
 /* ---------- OBJ + MTL ---------- */
@@ -96,7 +100,7 @@ function leePLY(b,nom){
   for(const l of cab){const p=l.trim().split(/\s+/);if(p[0]==="format")fmt=p[1];else if(p[0]==="element")E.push({n:p[1],c:+p[2],p:[]});else if(p[0]==="property")E[E.length-1].p.push(p[1]==="list"?{l:p[2],t:p[3],n:p[4]}:{t:p[1],n:p[2]});}
   const TM={char:["getInt8",1],int8:["getInt8",1],uchar:["getUint8",1],uint8:["getUint8",1],short:["getInt16",2],int16:["getInt16",2],ushort:["getUint16",2],uint16:["getUint16",2],int:["getInt32",4],int32:["getInt32",4],uint:["getUint32",4],uint32:["getUint32",4],float:["getFloat32",4],float32:["getFloat32",4],double:["getFloat64",8],float64:["getFloat64",8]};
   const d=new DataView(b),le=fmt!=="binary_big_endian",asc=fmt==="ascii";let o=ini;const tk=asc?new Tok(u):null;if(tk)tk.i=ini;
-  const lee=asc?()=>tk.num():t=>{const m=TM[t];const v=d[m[0]](o,le);o+=m[1];return v;};
+  const lee=asc?()=>{if(tk.i>=tk.n)throw Error("El archivo PLY está incompleto. Vuelve a descargarlo o a exportarlo.");return tk.num();}:t=>{const m=TM[t];const v=d[m[0]](o,le);o+=m[1];return v;};
   let V=null,N=null,C=null,I=crece(Uint32Array),FC=null,esc255=1;
   for(const e of E){
     if(e.n==="vertex"){const ix=k=>e.p.findIndex(p=>p.n===k),x=ix("x"),y=ix("y"),z=ix("z"),nx=ix("nx"),r=Math.max(ix("red"),ix("diffuse_red"),ix("r")),al=ix("alpha"),w=new Float64Array(e.p.length);
@@ -116,9 +120,9 @@ function leePLY(b,nom){
 
 /* ---------- OFF ---------- */
 function leeOFF(b,nom){const u=new Uint8Array(b).slice();for(let i=0;i<u.length;i++)if(u[i]===35)while(i<u.length&&u[i]!==10)u[i++]=32;
-  const t=new Tok(u),k=t.pal();if(!/OFF$/i.test(k))t.i=0;const nv=t.num(),nf=t.num();t.num();const co=/^C/i.test(k),V=new Float64Array(nv*3),I=crece(Uint32Array),C=co?new Uint8Array(nv*4):null;
-  for(let i=0;i<nv;i++){V[i*3]=t.num();V[i*3+1]=t.num();V[i*3+2]=t.num();if(co)for(let c=0;c<4;c++){const v=t.num();C[i*4+c]=v<=1&&v%1?v*255:v;}else t.lin();}
-  for(let i=0;i<nf;i++){const n=t.num(),q=[];for(let j=0;j<n;j++)q.push(t.num());for(let j=2;j<n;j++)I.a3(q[0],q[j-1],q[j]);t.lin();}
+  const t=new Tok(u),k=t.pal();if(!/OFF$/i.test(k))t.i=0;const nv=t.num(),nf=t.num(),roto=()=>{throw Error("El archivo OFF está dañado o incompleto. Vuelve a descargarlo o a exportarlo.");};t.num();if(!(nv>=0&&nf>=0&&nv+nf<=u.length))roto();const co=/^C/i.test(k),V=new Float64Array(nv*3),I=crece(Uint32Array),C=co?new Uint8Array(nv*4):null;
+  for(let i=0;i<nv;i++){if(t.i>=t.n)roto();V[i*3]=t.num();V[i*3+1]=t.num();V[i*3+2]=t.num();if(co)for(let c=0;c<4;c++){const v=t.num();C[i*4+c]=v<=1&&v%1?v*255:v;}else t.lin();}
+  for(let i=0;i<nf;i++){if(t.i>=t.n)roto();const n=t.num(),q=[];if(n>nv)roto();for(let j=0;j<n;j++){const v=t.num();if(!(v>=0&&v<nv))roto();q.push(v);}for(let j=2;j<n;j++)I.a3(q[0],q[j-1],q[j]);t.lin();}
   return[{nombre:sinExt(nom),V,I:I.fin(),VC:C}];}
 
 /* ---------- ZIP ---------- */
@@ -183,7 +187,7 @@ async function leeAMF(b,nom){const u=new Uint8Array(b);let s;if(u[0]===80&&u[1]=
   const co=x=>{const c=/<color>\s*<r>([^<]+)<\/r>\s*<g>([^<]+)<\/g>\s*<b>([^<]+)<\/b>/.exec(x);return c?[+c[1],+c[2],+c[3],1]:undefined;};for(const m of s.matchAll(/<material id="([^"]+)"[\s\S]*?<\/material>/g))mc[m[1]]=co(m[0]);
   for(const o of s.split("<object ").slice(1)){const V=crece(Float64Array);let r=/<x>\s*([^<]+)<\/x>\s*<y>\s*([^<]+)<\/y>\s*<z>\s*([^<]+)<\/z>/g,m;while((m=r.exec(o)))V.a3(m[1]*uni,m[2]*uni,m[3]*uni);const vf=V.fin();
     for(const v of o.split("<volume").slice(1)){const I=crece(Uint32Array);r=/<v1>\s*(\d+)\s*<\/v1>\s*<v2>\s*(\d+)\s*<\/v2>\s*<v3>\s*(\d+)/g;while((m=r.exec(v)))I.a3(+m[1],+m[2],+m[3]);if(I.n)out.push({nombre:ent((/type="name">([^<]+)</.exec(o)||[])[1])||sinExt(nom),V:vf,I:I.fin(),color:mc[(/^[^>]*materialid="([^"]+)"/.exec(v)||[])[1]]||co(v.split("<triangle>")[0])||co(o.split("<mesh")[0])});}}
-  if(!out.length)throw Error("El archivo AMF no contiene geometría.");out.mm=1;return out;}
+  if(!out.length)throw Error("El archivo AMF no contiene geometría.");if(!/<\/amf>/i.test(s.slice(-4096)))out.avisos=[CORTO];out.mm=1;return out;}
 
 /* ---------- glTF / GLB ---------- */
 async function leeGLTF(b,nom,rec,deco){
@@ -286,7 +290,7 @@ function leeDXF(b,nom){const s=texto(b);if(s.startsWith("AutoCAD Binary"))throw 
   dib(sec.e,null,0);const out=[],nm=k=>k.split("\u0001")[0]||"0",cl=k=>[...ACI(+k.split("\u0001")[1]),1];
   for(const k in ca)out.push({nombre:"Capa "+nm(k),S:ca[k].fin(),color:cl(k)});for(const k in li)out.push({nombre:"Capa "+nm(k),lineas:li[k].fin(),color:cl(k)});
   if(!out.length)throw Error(otros?"El DXF solo contiene sólidos o textos que el navegador no puede mostrar. Expórtalo como STEP o STL.":"El DXF no contiene líneas ni caras.");
-  if(uni&&uni!==1)for(const p of out)p.M=[uni,0,0,0,0,uni,0,0,0,0,uni,0,0,0,0,1];if(otros)out.avisos=["El plano contiene textos, sombreados o sólidos ACIS que no se muestran."];out.mm=uni?1:0;return out;}
+  if(uni&&uni!==1)for(const p of out)p.M=[uni,0,0,0,0,uni,0,0,0,0,uni,0,0,0,0,1];if(otros)out.avisos=["El plano contiene textos, sombreados o sólidos ACIS que no se muestran."];if(!/\bEOF\b/.test(s.slice(-4096)))out.avisos=[CORTO,...(out.avisos||[])];out.mm=uni?1:0;return out;}
 
 /* ---------- Reparto por formato ---------- */
 const PROPIOS=["stl","obj","ply","3mf","glb","gltf","off","amf","gcode","gco","g","xyz","pts","asc","dxf"],OCCT=["step","stp","iges","igs","brep","brp"],TRES=["fbx","dae","3ds","wrl","vrml","3dm","usdz"],IFC=["ifc"];

@@ -166,7 +166,8 @@ const enWorker=typeof document==="undefined";
 if(enWorker){let deco=null,mani=null;
   /* Manifold solo se descarga para unir cuerpos */
   const MANI=async()=>{if(!mani){const b="https://cdn.jsdelivr.net/npm/manifold-3d@4.0.0/",m=await(await import(b+"manifold.js")).default({locateFile:f=>b+f});m.setup();mani=m;}return mani;};
-  const DECO=async k=>{if(k==="meshopt"){importScripts("https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js");await MeshoptDecoder.ready;return MeshoptDecoder;}
+  /* nat: el error lo ha dado el navegador o una biblioteca, no uno de nuestros mensajes; la página decide qué contar */
+  const DECO=async k=>{try{return await DECO1(k);}catch(x){throw Error("No se ha podido descargar el descompresor de este GLB. Comprueba la conexión.");}},DECO1=async k=>{if(k==="meshopt"){importScripts("https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js");await MeshoptDecoder.ready;return MeshoptDecoder;}
     const b="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/draco/";importScripts(b+"draco_wasm_wrapper.js");const D=await DracoDecoderModule({locateFile:f=>b+f});
     return(u,at,A)=>{const dc=new D.Decoder(),bf=new D.DecoderBuffer();bf.Init(new Int8Array(u.buffer,u.byteOffset,u.length),u.length);const m=new D.Mesh();if(!dc.DecodeBufferToMesh(bf,m).ok())throw Error("No se ha podido descomprimir la malla Draco.");const nv=m.num_points(),nf=m.num_faces(),x={},f=(id,k)=>{const a=dc.GetAttributeByUniqueId(m,id),r=new D.DracoFloat32Array();dc.GetAttributeFloatForAllPoints(m,a,r);const o=new Float32Array(nv*k);for(let i=0;i<o.length;i++)o[i]=r.GetValue(i);D.destroy(r);return o;};
       x.V=f(at.POSITION,3);if(at.NORMAL!==undefined)x.VN=f(at.NORMAL,3);if(at.TEXCOORD_0!==undefined)x.VU=f(at.TEXCOORD_0,2);const I=x.I=new Uint32Array(nf*3),t=new D.DracoInt32Array();for(let i=0;i<nf;i++){dc.GetFaceFromMesh(m,i,t);I[i*3]=t.GetValue(0);I[i*3+1]=t.GetValue(1);I[i*3+2]=t.GetValue(2);}D.destroy(t);D.destroy(m);D.destroy(bf);D.destroy(dc);return x;};};
@@ -188,4 +189,4 @@ if(enWorker){let deco=null,mani=null;
     else if(op==="puente")env(id,Puente.prepara(d.L,(paso,f)=>postMessage({id,paso,f})));
     else if(op==="desvio")env(id,desvio(d.A,d.B,d.dg));
     else throw Error("operación desconocida: "+op);
-  }catch(x){postMessage({id,e:String(x&&x.message||x||"error desconocido")});}};}
+  }catch(x){postMessage({id,e:String(x&&x.message||x||"error desconocido"),nat:!x||x.constructor!==Error||/^(Malformed|DRACO)/i.test(x.message)?1:0});}};}
