@@ -6,7 +6,7 @@ Abre un modelo 3D en el navegador para **mirarlo, medirlo, cortarlo y comprobar 
 
 👉 **Úsalo online:** https://expertos3d.com/software-3d/visor-3d-online (con guía y preguntas frecuentes)
 
-El motor es propio, sobre WebGL 2 y sin bibliotecas: el visor completo ocupa **168 KB, 65 KB comprimido con gzip**.
+El motor es propio, sobre WebGL 2 y sin bibliotecas: el visor completo ocupa **180 KB, 70 KB comprimido con gzip**.
 
 ## Formatos
 
@@ -29,7 +29,8 @@ También abre un ZIP o varios archivos a la vez.
 - **Imprimir:** cabe o no en la cama, escala, giro, apoyar en una cara, peso y coste aproximados.
 - **Comparar:** superpone dos versiones y colorea la diferencia en milímetros.
 - **G-code:** recorrido por capas, con paredes, relleno y soportes en colores distintos.
-- **Exportar:** STL, 3MF, OBJ, PLY, GLB, PNG, vídeo girando e informe en PDF.
+- **Exportar:** STL, 3MF, OBJ, PLY, GLB, PNG, vídeo girando e informe en PDF. Los archivos se preparan en segundo plano, sin parar la página.
+- **Cancelar:** se puede parar la apertura, la exportación y los análisis largos; el modelo abierto no se pierde.
 
 ## Qué no hace
 
@@ -48,6 +49,7 @@ Para cambiar el código, edita los archivos de `src/` y ejecuta `python3 build.p
 
 - `src/lectores.js`: lectura de formatos
 - `src/malla.js`: topología, secciones, grosor y comparación (en un Worker)
+- `src/ts/exportar.ts`: exportación a STL, OBJ, PLY, 3MF y GLB (en el Worker, en TypeScript)
 - `src/motor.js`: dibujo con WebGL 2
 - `src/ui.js`, `src/app.html`, `src/estilos.css`: interfaz
 
@@ -60,4 +62,4 @@ Hecho por [EXPERTOS3D](https://expertos3d.com), guías de impresión 3D en espa�
 
 ---
 
-**EN:** Lightweight browser-based 3D viewer with its own WebGL 2 engine (65 KB gzipped, no libraries). Opens 20 formats (STL, 3MF, OBJ, STEP, IGES, G-code, GLB, FBX, IFC, DXF…), measures distances, diameters, wall thickness and angles, cuts filled cross-sections, checks meshes, overhangs and thin walls, compares two versions and converts to STL, 3MF, OBJ, PLY or GLB. Spanish interface. No account; your files stay in your browser. Tested in Chrome on macOS only. Online: https://expertos3d.com/software-3d/visor-3d-online
+**EN:** Lightweight browser-based 3D viewer with its own WebGL 2 engine (70 KB gzipped, no libraries). Opens 20 formats (STL, 3MF, OBJ, STEP, IGES, G-code, GLB, FBX, IFC, DXF…), measures distances, diameters, wall thickness and angles, cuts filled cross-sections, checks meshes, overhangs and thin walls, compares two versions and converts to STL, 3MF, OBJ, PLY or GLB. Spanish interface. No account; your files stay in your browser. Tested in Chrome on macOS only. Online: https://expertos3d.com/software-3d/visor-3d-online
