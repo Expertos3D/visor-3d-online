@@ -6,7 +6,7 @@ Abre un modelo 3D en el navegador para **mirarlo, medirlo, cortarlo y comprobar 
 
 👉 **Úsalo online:** https://expertos3d.com/software-3d/visor-3d-online (con guía y preguntas frecuentes)
 
-El motor es propio, sobre WebGL 2 y sin bibliotecas: el visor completo ocupa **180 KB, 70 KB comprimido con gzip**.
+El motor es propio, sobre WebGL 2 y sin bibliotecas: el visor completo ocupa **197 KB, 77 KB comprimido con gzip**.
 
 ## Formatos
 
@@ -25,7 +25,8 @@ También abre un ZIP o varios archivos a la vez.
 - **Piezas:** medidas, volumen, área, color, transparencia, aislar, vista explosionada y separar cuerpos sueltos.
 - **Medir:** distancias, diámetros, grosor de pared, ángulos, separación entre caras y área; notas; copia y CSV.
 - **Cortar:** planos X, Y, Z o paralelos a una cara, con la sección rellena y su área; contorno en SVG o DXF a tamaño real.
-- **Revisar:** aristas abiertas, mal unidas o invertidas, vértices compartidos, cuerpos del revés o que se cruzan, centro de masas, mapa de voladizos y mapa de grosor de pared.
+- **Revisar la malla:** lista de defectos con su gravedad, qué significan, qué hacer y dónde están en el modelo. Busca aristas abiertas, mal unidas o invertidas, cuerpos del revés o que se cruzan, superficies que se atraviesan a sí mismas, vértices compartidos o casi pegados, triángulos repetidos o sin área, restos diminutos y normales del STL que no coinciden.
+- **Analizar:** centro de masas, mapa de voladizos y mapa de grosor de pared.
 - **Imprimir:** cabe o no en la cama, escala, giro, apoyar en una cara, peso y coste aproximados.
 - **Comparar:** superpone dos versiones y colorea la diferencia en milímetros.
 - **G-code:** recorrido por capas, con paredes, relleno y soportes en colores distintos.
@@ -34,7 +35,9 @@ También abre un ZIP o varios archivos a la vez.
 
 ## Qué no hace
 
-- No repara mallas: señala el error.
+- No repara mallas: señala el error y dice cómo corregirlo.
+- La revisión no ve cruces más pequeños que una cienmilésima del tamaño del modelo, caras superpuestas en un mismo plano ni cruces entre piezas distintas de un ensamblaje. Las piezas de más de 4 millones de triángulos no se revisan.
+- Una malla correcta no garantiza una buena impresión.
 - No abre SLDPRT, F3D, DWG ni SKP: expórtalos a STEP, DXF o STL.
 - STEP e IGES se convierten en malla, así que las curvas se miden con una pequeña aproximación.
 - No reproduce animaciones ni muestra los textos de un DXF.
@@ -49,6 +52,7 @@ Para cambiar el código, edita los archivos de `src/` y ejecuta `python3 build.p
 
 - `src/lectores.js`: lectura de formatos
 - `src/malla.js`: topología, secciones, grosor y comparación (en un Worker)
+- `src/ts/diagnostico.ts`: revisión de la malla a fondo (en el Worker, en TypeScript)
 - `src/ts/exportar.ts`: exportación a STL, OBJ, PLY, 3MF y GLB (en el Worker, en TypeScript)
 - `src/motor.js`: dibujo con WebGL 2
 - `src/ui.js`, `src/app.html`, `src/estilos.css`: interfaz
@@ -62,4 +66,4 @@ Hecho por [EXPERTOS3D](https://expertos3d.com), guías de impresión 3D en espa�
 
 ---
 
-**EN:** Lightweight browser-based 3D viewer with its own WebGL 2 engine (70 KB gzipped, no libraries). Opens 20 formats (STL, 3MF, OBJ, STEP, IGES, G-code, GLB, FBX, IFC, DXF…), measures distances, diameters, wall thickness and angles, cuts filled cross-sections, checks meshes, overhangs and thin walls, compares two versions and converts to STL, 3MF, OBJ, PLY or GLB. Spanish interface. No account; your files stay in your browser. Tested in Chrome on macOS only. Online: https://expertos3d.com/software-3d/visor-3d-online
+**EN:** Lightweight browser-based 3D viewer with its own WebGL 2 engine (77 KB gzipped, no libraries). Opens 20 formats (STL, 3MF, OBJ, STEP, IGES, G-code, GLB, FBX, IFC, DXF…), measures distances, diameters, wall thickness and angles, cuts filled cross-sections, lists mesh defects (open or non-manifold edges, self-intersections, flipped or duplicate faces) and shows where they are, maps overhangs and thin walls, compares two versions and converts to STL, 3MF, OBJ, PLY or GLB. Spanish interface. No account; your files stay in your browser. Tested in Chrome on macOS only. Online: https://expertos3d.com/software-3d/visor-3d-online
