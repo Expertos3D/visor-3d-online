@@ -76,15 +76,15 @@ async function abre(F,o={}){F=[...F];if(!F.length)return;if(abriendo||carga.v&&!
     if(r.faltan){let L=r.jun,mm=r.mm;const av=[...r.av];for(const f of r.faltan){const e=ext(f.n),x=await carga.o(OCCT.includes(e)?occt(f,av0):e==="ifc"?ifc(f,av0):TRES.includes(e)?tres(f,r.rec,av0):null);if(!x)throw Error("Formato no admitido: ."+e);
         const k=x.k||1,Y=x.yup?[k,0,0,0,0,0,k,0,0,-k,0,0,0,0,0,1]:k!==1?[k,0,0,0,0,k,0,0,0,0,k,0,0,0,0,1]:null;for(const p of x){if(Y)p.M=mmul(Y,p.M||null);L.push(p);}if(!x.mm)mm=0;if(x.av)av.push(x.av);}
       const im=L.map(p=>p.img||null);L.forEach((p,i)=>{delete p.img;p.ii=i;});carga.paso("Preparando la malla",0);r=await carga.o(pide("monta",{L:L.map(p=>p),avisos:av,mm,o:{O}},[],av0));r.L.forEach((p,i)=>p.im=im[i]);}
-    carga.fijo();await pon(r,o);const n=F.length>1&&!o.cmp?F.length+" archivos":F[0].name;if(!o.cmp){S.nom=n;S.fmt=o.L?"Editor 3D":ext(F.length===1?F[0].name:r.arch||F[0].name).toUpperCase();S.tam=tam;S.url=o.url||null;}else S.nom2=n;S.ms=performance.now()-t0;carga.cierra();usa("abierto",{...quien,triangulos:cuantas(R.P.reduce((s,p)=>s+(p.inf&&p.inf.tri||0),0)),segundos:Math.round(S.ms/1000)});
+    carga.fijo();const n=F.length>1&&!o.cmp?F.length+" archivos":F[0].name;await pon(r,o,n);if(!o.cmp){S.nom=n;S.fmt=o.L?"Editor 3D":ext(F.length===1?F[0].name:r.arch||F[0].name).toUpperCase();S.tam=tam;S.url=o.url||null;}S.ms=performance.now()-t0;carga.cierra();usa("abierto",{...quien,triangulos:cuantas(R.P.reduce((s,p)=>s+(p.inf&&p.inf.tri||0),0)),segundos:Math.round(S.ms/1000)});
     $("#nom").textContent=S.nom+(S.nom2?" / "+S.nom2:"");$("#sub").textContent=S.fmt+(tam?" · "+(tam>1e6?nf(tam/1e6,1)+" MB":nf(tam/1e3,0)+" kB"):"")+" · abierto en "+nf(S.ms/1000,1)+" s";
     if(!r.mm&&!o.cmp){const d=dims(),mx=Math.max(...d);if(mx<3)pista("El modelo mide solo "+nf(mx,3)+" mm. Si está en metros o pulgadas, cambia las unidades en Piezas.",0,9000);}
     if(S.av.length&&!$("#pista").textContent)pista(S.av[0],0,8000);
   }catch(x){usa(x.message===CANC?"cancelado":"no_abierto",quien);carga.falla(ilegible(x,F,tam),"No se ha podido abrir");if(!R.P.length&&!carga.v&&x.message===CANC)inicio();}
   abriendo=0;if(cola){const c=cola;cola=null;return abre(...c);}}
 const tex=new Map(),textura=b=>{let t=tex.get(b);if(!t)tex.set(b,t=R.imagen(null,b));return t;};
-async function pon(r,o={}){if(!o.cmp){tex.forEach(t=>R.gl.deleteTexture(t));tex.clear();R.P.forEach(R.borra);R.P=[];S.nom2=null;S.O=r.O;S.ejv="z";S.sel=-1;S.exp=0;for(const k in S.cor)S.cor[k]={};R.op.cmp=null;S.dv=null;S.rev=null;S.fijo=!!r.fijo;S.lado=0;}
-  else{S.lado=0;if(S.exp){S.exp=0;explota();}R.P.filter(p=>p.cmp===2).forEach(R.borra);R.P=R.P.filter(p=>p.cmp!==2);S.dv=null;}
+async function pon(r,o={},n){if(!o.cmp){tex.forEach(t=>R.gl.deleteTexture(t));tex.clear();R.P.forEach(R.borra);R.P=[];S.nom2=null;S.O=r.O;S.ejv="z";S.sel=-1;S.exp=0;for(const k in S.cor)S.cor[k]={};R.op.cmp=null;S.dv=null;S.rev=null;S.fijo=!!r.fijo;S.lado=0;}
+  else{S.nom2=n;S.lado=0;if(S.exp){S.exp=0;explota();}R.P.filter(p=>p.cmp===2).forEach(R.borra);R.P=R.P.filter(p=>p.cmp!==2);S.dv=null;}
   limpiaMed();quitaMapa();S.dn=S.ii=S.cont=0;S.dm=S.im=0;S.df=S.fi=null;S.rp=S.inf=S.ant=S.ed=null;if(!o.cmp)S.mm=!!r.mm;if(!o.cmp){S.ra=true;S.rr=S.ru=false;}marca();S.av=r.avisos||[];const nv={},nr={};r.L.forEach(p=>nv[p.nombre]=(nv[p.nombre]||0)+1);r.L.forEach(p=>{if(nv[p.nombre]>1)p.nombre+=" "+(nr[p.nombre]=(nr[p.nombre]||0)+1);});const nm=r.L.filter(p=>p.P).length;let i=0;
   for(const p of r.L){p.col=p.color?[...p.color]:p.C?[1,1,1,1]:p.puntos?[.3,.42,.6,1]:nm>1&&nm<200?[...PAL[i%PAL.length]]:[...PAL[0]];if(p.P)i++;
     if(p.C&&!p.color)p.col=[1,1,1,1];if(p.C&&p.P)p.col[0]=p.col[1]=p.col[2]=1;p.vis=true;if(o.cmp)p.cmp=2;
