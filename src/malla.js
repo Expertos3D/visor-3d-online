@@ -6,7 +6,7 @@ function monta(L,o={}){const bb=[1/0,1/0,1/0,-1/0,-1/0,-1/0],Y=o.yup?[1,0,0,0,0,
       if(x-x!==0||y-y!==0||z-z!==0)continue;if(x<bb[0])bb[0]=x;if(y<bb[1])bb[1]=y;if(z<bb[2])bb[2]=z;if(x>bb[3])bb[3]=x;if(y>bb[4])bb[4]=y;if(z>bb[5])bb[5]=z;}}
   if(!(bb[3]>=bb[0]))throw Error("El archivo no contiene geometría.");
   const O=o.O||[(bb[0]+bb[3])/2,(bb[1]+bb[4])/2,bb[2]],R=[];let malos=0;
-  for(const p of L){const M=p.M,q={nombre:p.nombre||"Pieza",color:p.color||null,tex:p.tex||null,metal:p.metal,rug:p.rug,rec:p.rec||0},A=p.gcode?p.gcode.S:p.S||p.V||p.puntos||p.lineas;
+  for(const p of L){const M=p.M,q={nx:p.nx||0,nombre:p.nombre||"Pieza",color:p.color||null,tex:p.tex||null,metal:p.metal,rug:p.rug,rec:p.rec||0},A=p.gcode?p.gcode.S:p.S||p.V||p.puntos||p.lineas;
     const tr=(A,I)=>{const n=I?I.length:A.length/3,P=new Float32Array(n*3);for(let i=0;i<n;i++){const j=(I?I[i]:i)*3;let x=A[j],y=A[j+1],z=A[j+2];if(M){const a=M[0]*x+M[4]*y+M[8]*z+M[12],b=M[1]*x+M[5]*y+M[9]*z+M[13];z=M[2]*x+M[6]*y+M[10]*z+M[14];x=a;y=b;}P[i*3]=x-O[0];P[i*3+1]=y-O[1];P[i*3+2]=z-O[2];}return P;};
     if(p.gcode){q.gcode={...p.gcode,S:tr(A)};R.push(q);continue;}
     if(p.puntos){q.puntos=tr(A);if(p.C)q.C=p.C;R.push(q);continue;}
@@ -46,7 +46,7 @@ function topo(P,o={}){const nt=P.length/9,nc=nt*3;let mx=[-1/0,-1/0,-1/0],mn=[1/
       for(;;){const e=H[k];if(e<0){H[k]=h;n2[h]=1;ar++;break;}const ep=W[e],es=W[(e/3|0)*3+(e%3+1)%3];if((ep<es?ep:es)===lo&&(ep<es?es:ep)===hi){if(n2[e]===1){A[e]=h;A[h]=e;if(ep===p)inv++;}if(n2[e]<255)n2[e]++;n2[h]=0;break;}k=k+1&tz-1;}}}
   const cv=Math.cos((o.ang||28)*Math.PI/180);
   for(let h=0;h<nc;h++){const t=h/3|0,op=(h%3+2)%3;if(n2[h]===1){ab++;B[t]|=9<<op;}else if(n2[h]>2){nm++;B[t]|=9<<op;}const g=A[h];if(g>=0&&g>h){const u=g/3|0,d=F[t*3]*F[u*3]+F[t*3+1]*F[u*3+1]+F[t*3+2]*F[u*3+2];if(d<cv||o.fid&&o.fid[t]!==o.fid[u]){viv++;B[t]|=1<<op;B[u]|=1<<(g%3+2)%3;}}}
-  const oc=ocultos(P,W,A,n2,F,raiz,nv,dg);for(const t of oc.T)B[t]|=56;
+  const oc=ocultos(P,W,A,n2,F,raiz,nv,dg,o.fondo);if(o.fondo)R.x={F,n2,oc};for(const t of oc.T)B[t]|=56;
   let cu=0;const us=new Uint8Array(nv);for(let i=0;i<nc;i++)us[W[i]]=1;for(let i=0;i<nv;i++)if(us[i]&&uf[i]===i)cu++;
   /* normales por esquina, empaquetadas en 4 bytes; el cuarto guarda las aristas */
   const N=new Int8Array(nc*4);
@@ -59,37 +59,41 @@ function topo(P,o={}){const nt=P.length/9,nc=nt*3;let mx=[-1/0,-1/0,-1/0],mn=[1/
   Object.assign(inf,{nv,ab,nm,inv,cu,vn:oc.vn,iv:oc.iv,cr:oc.cr,par:oc.par,viv:viv/Math.max(1,ar)});return Object.assign(R,{N,W,A});
 }
 /* Defectos que no se ven contando aristas: vértices que unen dos superficies (vn), cuerpos del revés (iv) y cuerpos que se cruzan o están dentro de otro (cr).
-   par=1: la malla es muy grande y no se han podido comparar los cuerpos entre sí. T: triángulos que hay que señalar */
-function ocultos(P,W,A,n2,F,raiz,nv,dg){const nc=W.length,nt=nc/3,r={vn:0,iv:0,cr:0,par:0,T:[]},nx=h=>h%3===2?h-2:h+1;
+   par=1: la malla es muy grande y no se han podido comparar los cuerpos entre sí. T: triángulos que hay que señalar.
+   fondo: revisión a fondo, sin límite de tiempo ni de tamaño. D: cuerpo de cada triángulo; Lv: esquinas de vn; Lc: parejas de triángulos que se cruzan; Br y Bd: cuerpos del revés y metidos en otro */
+function ocultos(P,W,A,n2,F,raiz,nv,dg,fondo){const nc=W.length,nt=nc/3,r={vn:0,iv:0,cr:0,par:0,T:[],Lv:[],Lc:[],Br:[],Bd:[]},nx=h=>h%3===2?h-2:h+1;
   /* 1. Las esquinas de un vértice sano forman un solo abanico. Los vértices de aristas múltiples ya están contados ahí */
   {const u=new Int32Array(nc);for(let i=0;i<nc;i++)u[i]=i;const z=x=>{while(u[x]!==x)x=u[x]=u[u[x]];return x;},no=new Uint8Array(nv);
     for(let h=0;h<nc;h++){if(n2[h]>2){no[W[h]]=1;no[W[nx(h)]]=1;}const g=A[h];if(g<=h)continue;const a=nx(h),b=nx(g);if(W[h]===W[g]){u[z(h)]=z(g);u[z(a)]=z(b);}else{u[z(h)]=z(b);u[z(a)]=z(g);}}
-    const q=new Int32Array(nv).fill(-1);for(let i=0;i<nc;i++){const v=W[i],t=(i/3|0)*3;if(no[v]||W[t]===W[t+1]||W[t+1]===W[t+2]||W[t]===W[t+2])continue;const k=z(i);if(q[v]<0)q[v]=k;else if(q[v]!==k){no[v]=1;r.vn++;if(r.T.length<5e4)r.T.push(t/3);}}}
+    const q=new Int32Array(nv).fill(-1);for(let i=0;i<nc;i++){const v=W[i],t=(i/3|0)*3;if(no[v]||W[t]===W[t+1]||W[t+1]===W[t+2]||W[t]===W[t+2])continue;const k=z(i);if(q[v]<0)q[v]=k;else if(q[v]!==k){no[v]=1;r.vn++;if(r.T.length<5e4)r.T.push(t/3);if(fondo)r.Lv.push(i);}}}
   /* 2. Datos de cada cuerpo */
-  const id=new Int32Array(nv).fill(-1),D=new Int32Array(nt).fill(-1);let n=0;for(let t=0;t<nt;t++){const a=W[t*3],b=W[t*3+1],c=W[t*3+2];if(a===b||b===c||a===c)continue;const k=raiz(a);if(id[k]<0)id[k]=n++;D[t]=id[k];}
+  const id=new Int32Array(nv).fill(-1),D=r.D=new Int32Array(nt).fill(-1);let n=0;for(let t=0;t<nt;t++){const a=W[t*3],b=W[t*3+1],c=W[t*3+2];if(a===b||b===c||a===c)continue;const k=raiz(a);if(id[k]<0)id[k]=n++;D[t]=id[k];}
   const V=new Float64Array(n),ab=new Uint8Array(n),X=new Float64Array(n*6),un=new Int32Array(n).fill(-1);for(let i=0;i<n;i++){X[i*6]=X[i*6+1]=X[i*6+2]=1/0;X[i*6+3]=X[i*6+4]=X[i*6+5]=-1/0;}
   for(let t=0,i=0;t<nt;t++,i+=9){const k=D[t];if(k<0)continue;if(un[k]<0)un[k]=t;V[k]+=(P[i]*(P[i+4]*P[i+8]-P[i+5]*P[i+7])+P[i+1]*(P[i+5]*P[i+6]-P[i+3]*P[i+8])+P[i+2]*(P[i+3]*P[i+7]-P[i+4]*P[i+6]))/6;for(let j=0;j<3;j++){if(n2[t*3+j]===1)ab[k]=1;for(let c=0;c<3;c++){const v=P[i+j*3+c];if(v<X[k*6+c])X[k*6+c]=v;if(v>X[k*6+3+c])X[k*6+3+c]=v;}}}
-  if(n<2){if(n&&!ab[0]&&V[0]<0)r.iv=1;return r;}
+  if(n<2){if(n&&!ab[0]&&V[0]<0){r.iv=1;r.Br.push(0);}return r;}
   /* 3. Solo se comparan los cuerpos cerrados cuyas cajas se pisan */
   const e=dg*1e-5,O=Array.from({length:n},(_,i)=>i).filter(i=>!ab[i]).sort((a,b)=>X[a*6]-X[b*6]),ve=new Map(),mete=(a,b)=>{let s=ve.get(a);if(!s)ve.set(a,s=new Set());s.add(b);};let np=0;
   for(let i=0;i<O.length&&np<2e5;i++){const a=O[i]*6;for(let j=i+1;j<O.length;j++){const b=O[j]*6;if(X[b]>X[a+3]-e)break;if(X[b+1]<X[a+4]-e&&X[a+1]<X[b+4]-e&&X[b+2]<X[a+5]-e&&X[a+2]<X[b+5]-e){mete(O[i],O[j]);mete(O[j],O[i]);np++;}}}
-  for(let k=0;k<n;k++)if(!ve.has(k)&&!ab[k]&&V[k]<0)r.iv++;
-  if(!np)return r;if(nt>15e5||np>=2e5){r.par=1;return r;}
-  const T=arbol(P),t0=performance.now(),cr=new Set(),lim=2500;
+  for(let k=0;k<n;k++)if(!ve.has(k)&&!ab[k]&&V[k]<0){r.iv++;r.Br.push(k);}
+  if(!np)return r;if(nt>15e5&&!fondo||np>=2e5){r.par=1;return r;}
+  const T=arbol(P),t0=performance.now(),cr=new Set(),lim=fondo?1/0:2500;
   /* 4. Cruces: una arista de un cuerpo atraviesa una cara de otro */
-  const plano=(t,j)=>{const g=A[t*3+j];if(g<0)return false;const u=(g/3|0)*3;t*=3;return F[t]*F[u]+F[t+1]*F[u+1]+F[t+2]*F[u+2]>.999999;};
-  const pasa=(s,t)=>{const i=s*9,o=t*9,nx=F[t*3],ny=F[t*3+1],nz=F[t*3+2],w=nx*P[o]+ny*P[o+1]+nz*P[o+2],d=[0,3,6].map(k=>nx*P[i+k]+ny*P[i+k+1]+nz*P[i+k+2]-w);
-    for(let j=0;j<3;j++){const a=d[j],b=d[(j+1)%3];if(!(a>e&&b<-e||a<-e&&b>e))continue;const f=a/(a-b),p=i+j*3,q=i+(j+1)%3*3,x=P[p]+(P[q]-P[p])*f-P[o],y=P[p+1]+(P[q+1]-P[p+1])*f-P[o+1],z=P[p+2]+(P[q+2]-P[p+2])*f-P[o+2],ax=P[o+3]-P[o],ay=P[o+4]-P[o+1],az=P[o+5]-P[o+2],bx=P[o+6]-P[o],by=P[o+7]-P[o+1],bz=P[o+8]-P[o+2],aa=ax*ax+ay*ay+az*az,m=ax*bx+ay*by+az*bz,bb=bx*bx+by*by+bz*bz,pa=x*ax+y*ay+z*az,pb=x*bx+y*by+z*bz,D=aa*bb-m*m;if(!(D>0))continue;
-      const u=(pa*bb-pb*m)/D,v=(pb*aa-pa*m)/D,g=1-u-v,M=1e-5;if(u<-M||v<-M||g<-M)continue;/* justo en el borde de la cara: solo cuenta si la cara sigue plana al otro lado */
-      const c=(u<M?1:0)+(v<M?1:0)+(g<M?1:0);if(c>1||c&&!plano(t,v<M?0:g<M?1:2))continue;return true;}return false;};
-  for(let t=0;t<nt;t++){if(!(t&255)&&performance.now()-t0>lim){r.par=1;break;}const k=D[t],s=k<0?null:ve.get(k);if(!s||r.T.length>5e4)continue;const i=t*9,m=(c,f)=>f(P[i+c],P[i+3+c],P[i+6+c]);
-    T.caja(m(0,Math.min),m(1,Math.min),m(2,Math.min),m(0,Math.max),m(1,Math.max),m(2,Math.max),u=>{const q=D[u];if(q>k&&s.has(q)&&(pasa(t,u)||pasa(u,t))){cr.add(k);cr.add(q);r.T.push(t,u);}});}
+  const pasa=atraviesa(P,F,A,e);
+  for(let t=0;t<nt;t++){if(!(t&255)&&performance.now()-t0>lim){r.par=1;break;}const k=D[t],s=k<0?null:ve.get(k);if(!s||r.T.length>5e4&&!fondo)continue;const i=t*9,m=(c,f)=>f(P[i+c],P[i+3+c],P[i+6+c]);
+    T.caja(m(0,Math.min),m(1,Math.min),m(2,Math.min),m(0,Math.max),m(1,Math.max),m(2,Math.max),u=>{const q=D[u];if(q>k&&s.has(q)&&(pasa(t,u)||pasa(u,t))){cr.add(k);cr.add(q);fondo?r.Lc.push(t,u):r.T.push(t,u);}});}
   /* 5. Sentido de cada cuerpo: cuántas veces lo envuelven los demás. Un hueco interior bien hecho mira hacia dentro y está dentro de otro */
   const por=[];for(const k of ve.keys())if(!ab[k]&&!cr.has(k))por.push(k);const pr=new Map(por.map(k=>[k,[]]));for(let t=0;t<nt;t++){const l=D[t]>=0&&pr.get(D[t]);if(l&&l.length<12)l.push(t);}
   const dx=.3713906764,dy=.5570860145,dz=.7427813527;
   for(const k of por){if(performance.now()-t0>lim*2){r.par=1;break;}let w=null;for(const t of pr.get(k)){let s=0,roza=0;const i=t*9;T.todos((P[i]+P[i+3]+P[i+6])/3,(P[i+1]+P[i+4]+P[i+7])/3,(P[i+2]+P[i+5]+P[i+8])/3,dx,dy,dz,-e,(u,d,q)=>{if(D[u]===k||D[u]<0||ab[D[u]])return;if(d<e)roza=1;s+=q;});if(!roza){w=s;break;}}
-    if(w===null)continue;const s=V[k]<0?-1:1;if(s<0&&w<=0||s>0&&w<0)r.iv++;else if(s>0&&w>0||w>1)cr.add(k);}
+    if(w===null)continue;const s=V[k]<0?-1:1;if(s<0&&w<=0||s>0&&w<0){r.iv++;r.Br.push(k);}else if(s>0&&w>0||w>1){cr.add(k);r.Bd.push(k);}}
   r.cr=cr.size;return r;}
+/* Devuelve pasa(s,t): ¿alguna arista del triángulo s atraviesa el triángulo t? e: distancia mínima a cada lado para no confundir un roce con un cruce */
+function atraviesa(P,F,A,e){
+  const plano=(t,j)=>{const g=A[t*3+j];if(g<0)return false;const u=(g/3|0)*3;t*=3;return F[t]*F[u]+F[t+1]*F[u+1]+F[t+2]*F[u+2]>.999999;};
+  return(s,t)=>{const i=s*9,o=t*9,nx=F[t*3],ny=F[t*3+1],nz=F[t*3+2],w=nx*P[o]+ny*P[o+1]+nz*P[o+2],d0=nx*P[i]+ny*P[i+1]+nz*P[i+2]-w,d1=nx*P[i+3]+ny*P[i+4]+nz*P[i+5]-w,d2=nx*P[i+6]+ny*P[i+7]+nz*P[i+8]-w;if(d0<=e&&d1<=e&&d2<=e||d0>=-e&&d1>=-e&&d2>=-e)return false;
+    for(let j=0;j<3;j++){const a=j?j===1?d1:d2:d0,b=j?j===1?d2:d0:d1;if(!(a>e&&b<-e||a<-e&&b>e))continue;const f=a/(a-b),p=i+j*3,q=i+(j+1)%3*3,x=P[p]+(P[q]-P[p])*f-P[o],y=P[p+1]+(P[q+1]-P[p+1])*f-P[o+1],z=P[p+2]+(P[q+2]-P[p+2])*f-P[o+2],ax=P[o+3]-P[o],ay=P[o+4]-P[o+1],az=P[o+5]-P[o+2],bx=P[o+6]-P[o],by=P[o+7]-P[o+1],bz=P[o+8]-P[o+2],aa=ax*ax+ay*ay+az*az,m=ax*bx+ay*by+az*bz,bb=bx*bx+by*by+bz*bz,pa=x*ax+y*ay+z*az,pb=x*bx+y*by+z*bz,D=aa*bb-m*m;if(!(D>0))continue;
+      const u=(pa*bb-pb*m)/D,v=(pb*aa-pa*m)/D,g=1-u-v,M=1e-5;if(u<-M||v<-M||g<-M)continue;/* justo en el borde de la cara: solo cuenta si la cara sigue plana al otro lado */
+      const c=(u<M?1:0)+(v<M?1:0)+(g<M?1:0);if(c>1||c&&!plano(t,v<M?0:g<M?1:2))continue;return true;}return false;};}
 /* Separa los cuerpos sueltos de una malla */
 function cuerpos(W,nt){let nv=0;for(let i=0;i<W.length;i++)if(W[i]>=nv)nv=W[i]+1;const u=new Int32Array(nv);for(let i=0;i<nv;i++)u[i]=i;const r=x=>{while(u[x]!==x)x=u[x]=u[u[x]];return x;};for(let t=0;t<nt;t++){u[r(W[t*3+1])]=r(W[t*3]);u[r(W[t*3+2])]=r(W[t*3]);}
   const m=new Map(),L=[];for(let t=0;t<nt;t++){const k=r(W[t*3]);let l=m.get(k);if(!l)m.set(k,l=[]),L.push(l);l.push(t);}return L.sort((a,b)=>b.length-a.length);}
@@ -161,7 +165,7 @@ if(enWorker){let deco=null;
     return(u,at,A)=>{const dc=new D.Decoder(),bf=new D.DecoderBuffer();bf.Init(new Int8Array(u.buffer,u.byteOffset,u.length),u.length);const m=new D.Mesh();if(!dc.DecodeBufferToMesh(bf,m).ok())throw Error("No se ha podido descomprimir la malla Draco.");const nv=m.num_points(),nf=m.num_faces(),x={},f=(id,k)=>{const a=dc.GetAttributeByUniqueId(m,id),r=new D.DracoFloat32Array();dc.GetAttributeFloatForAllPoints(m,a,r);const o=new Float32Array(nv*k);for(let i=0;i<o.length;i++)o[i]=r.GetValue(i);D.destroy(r);return o;};
       x.V=f(at.POSITION,3);if(at.NORMAL!==undefined)x.VN=f(at.NORMAL,3);if(at.TEXCOORD_0!==undefined)x.VU=f(at.TEXCOORD_0,2);const I=x.I=new Uint32Array(nf*3),t=new D.DracoInt32Array();for(let i=0;i<nf;i++){dc.GetFaceFromMesh(m,i,t);I[i*3]=t.GetValue(0);I[i*3+1]=t.GetValue(1);I[i*3+2]=t.GetValue(2);}D.destroy(t);D.destroy(m);D.destroy(bf);D.destroy(dc);return x;};};
   const env=(id,r)=>{const T=new Set(),v=o=>{if(!o||typeof o!=="object")return;if(ArrayBuffer.isView(o)){if(o.byteLength>1024)T.add(o.buffer);return;}if(o instanceof ArrayBuffer){T.add(o);return;}for(const k in o)v(o[k]);};v(r);postMessage({id,r},[...T]);};
-  const acaba=(id,L,o)=>{const m=monta(L,o);if(m.malos)L.avisos=[(m.malos===1?"Se ha descartado 1 triángulo":`Se han descartado ${m.malos.toLocaleString("es-ES")} triángulos`)+" con coordenadas no válidas: el archivo está dañado.",...(L.avisos||[])];const n=m.L.reduce((s,p)=>s+(p.P?p.P.length/9:0),0);let h=0;for(const p of m.L){if(p.P){postMessage({id,paso:"Preparando la malla",f:h/n});const t=topo(p.P,{N:p.N,fid:p.fid});p.N=t.N||null;p.W=t.W;p.A=t.A;p.inf=t.inf;p.inf.mal=p.malos||0;p.grande=t.grande;delete p.fid;h+=p.P.length/9;}}env(id,{L:m.L,O:m.O,bb:m.bb,avisos:L.avisos||[],fijo:L.fijo,mm:L.mm||0,yup:o.yup?1:0});};
+  const acaba=(id,L,o)=>{const m=monta(L,o);if(m.malos)L.avisos=[(m.malos===1?"Se ha descartado 1 triángulo":`Se han descartado ${m.malos.toLocaleString("es-ES")} triángulos`)+" con coordenadas no válidas: el archivo está dañado.",...(L.avisos||[])];const n=m.L.reduce((s,p)=>s+(p.P?p.P.length/9:0),0);let h=0;for(const p of m.L){if(p.P){postMessage({id,paso:"Preparando la malla",f:h/n});const t=topo(p.P,{N:p.N,fid:p.fid});p.N=t.N||null;p.W=t.W;p.A=t.A;p.inf=t.inf;p.inf.mal=p.malos||0;p.inf.nx=p.nx||0;p.grande=t.grande;delete p.fid;h+=p.P.length/9;}}env(id,{L:m.L,O:m.O,bb:m.bb,avisos:L.avisos||[],fijo:L.fijo,mm:L.mm||0,yup:o.yup?1:0});};
   onmessage=async e=>{const{id,op,d}=e.data;try{
     if(op==="lee"){postMessage({id,paso:"Leyendo el archivo",f:0});const{M,rec}=await reparte(d.F),pr=[],aj=[];if(!M.length)throw Error("No hay ningún modelo 3D que se pueda abrir en el archivo.");for(const f of M)(PROPIOS.includes(ext(f.n))?pr:aj).push(f);
       const jun=[];let o={},av=[],mm=1,fijo=0;for(const f of pr){const r=await lee(f,rec,DECO);const k=r.yup?(r.esc||1):1,Y=r.yup?[k,0,0,0,0,0,k,0,0,-k,0,0,0,0,0,1]:null;for(const p of r){if(Y)p.M=mmul(Y,p.M||null);if(pr.length>1&&r.length===1)p.nombre=sinExt(f.n);p.arch=f.n;jun.push(p);}av.push(...(r.avisos||[]));if(!r.mm&&!r.yup)mm=0;fijo=fijo||r.fijo;}
@@ -171,6 +175,7 @@ if(enWorker){let deco=null;
     else if(op==="topo"){const t=topo(d.P,{});env(id,{P:d.P,...t});}
     else if(op==="cuerpos"){const nt=d.P.length/9,L=cuerpos(d.W,nt);let resto=0;if(L.length>300){const q=L.splice(299);resto=q.length;L.push(q.flat());}const R=L.map(l=>{const P=new Float32Array(l.length*9),C=d.C?new Uint8Array(l.length*12):null;l.forEach((t,i)=>{P.set(d.P.subarray(t*9,t*9+9),i*9);if(C)C.set(d.C.subarray(t*12,t*12+12),i*12);});const x=topo(P,{});return{P,C,...x};});if(resto)R[299].resto=resto;env(id,R);}
     else if(op==="exporta"){const r=await Exportar.crea(d.f,d.n,d.L,(paso,f)=>postMessage({id,paso,f}));postMessage({id,r});}
+    else if(op==="fondo"){const av=(paso,f)=>postMessage({id,paso,f});av("Uniendo vértices",0);const t=topo(d.P,{fondo:1});if(t.grande)throw Error("la malla es demasiado grande para revisarla");env(id,Diagnostico.analiza(d.P,t,av));}
     else if(op==="espesor")env(id,espesor(d.P,d.dg));
     else if(op==="desvio")env(id,desvio(d.A,d.B,d.dg));
   }catch(x){postMessage({id,e:String(x&&x.message||x||"error desconocido")});}};}

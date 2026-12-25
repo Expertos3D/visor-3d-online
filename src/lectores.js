@@ -32,13 +32,15 @@ function leeSTL(b,nom){
   const u=new Uint8Array(b),d=new DataView(b),nt=b.byteLength>=84?d.getUint32(80,true):0;
   const cab=DEC.decode(u.subarray(0,Math.min(400,u.length)));
   const bin=nt>0&&84+50*nt<=b.byteLength&&(84+50*nt===b.byteLength||!/^\s*solid[\s\S]*facet/i.test(cab));
-  if(bin){const S=new Float32Array(nt*9);let C=null;const mg=/COLOR=/.test(DEC.decode(u.subarray(0,80))),ic=DEC.decode(u.subarray(0,80)).indexOf("COLOR=");
+  if(bin){const S=new Float32Array(nt*9);let C=null,nx=0;const mg=/COLOR=/.test(DEC.decode(u.subarray(0,80))),ic=DEC.decode(u.subarray(0,80)).indexOf("COLOR=");
     const def=mg?[u[ic+6],u[ic+7],u[ic+8]]:[157,178,206];
     for(let t=0,o=84,k=0;t<nt;t++,o+=50){for(let j=12;j<48;j+=4)S[k++]=d.getFloat32(o+j,true);
+      /* normal guardada que apunta al lado contrario del que marca el orden de los vértices */
+      {const i=k-9,a=S[i+3]-S[i],b=S[i+4]-S[i+1],c=S[i+5]-S[i+2],e=S[i+6]-S[i],f=S[i+7]-S[i+1],g=S[i+8]-S[i+2],x=b*g-c*f,y=c*e-a*g,z=a*f-b*e,m=d.getFloat32(o,true),n=d.getFloat32(o+4,true),q=d.getFloat32(o+8,true);if(x*m+y*n+z*q<-.5*Math.hypot(x,y,z)*Math.hypot(m,n,q))nx++;}
       const a=d.getUint16(o+48,true),va=mg?!(a&32768):!!(a&32768);
       if(va&&(!mg||a)){if(!C){C=new Uint8Array(nt*12);for(let q=0;q<C.length;q+=4){C[q]=def[0];C[q+1]=def[1];C[q+2]=def[2];C[q+3]=255;}}
         const x=a&31,y=a>>5&31,z=a>>10&31,c=mg?[x,y,z]:[z,y,x];for(let q=0;q<3;q++){const w=t*12+q*4;C[w]=c[0]*8.2;C[w+1]=c[1]*8.2;C[w+2]=c[2]*8.2;}}}
-    return[{nombre:sinExt(nom),S,C}];}
+    return[{nombre:sinExt(nom),S,C,nx}];}
   /* binario con menos datos de los que anuncia: descarga o copia a medias */
   if(nt>0&&84+50*nt>b.byteLength&&!/facet/i.test(cab)&&u.subarray(84,484).some(x=>x===0)){const f=x=>x.toLocaleString("es-ES");throw Error(`El archivo STL está incompleto: anuncia ${f(nt)} triángulos y solo contiene ${f(Math.max(0,Math.floor((b.byteLength-84)/50)))}. Vuelve a descargarlo o a exportarlo.`);}
   const t=new Tok(u),L=[];let a=null;
