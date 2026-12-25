@@ -43,9 +43,9 @@ function topo(P,o={}){const nt=P.length/9,nc=nt*3;let mx=[-1/0,-1/0,-1/0],mn=[1/
   H.fill(-1);const A=new Int32Array(nc).fill(-1),n2=new Uint8Array(nc),B=new Uint8Array(nt);let ab=0,nm=0,inv=0,viv=0,ar=0;const uf=new Int32Array(nv);for(let i=0;i<nv;i++)uf[i]=i;const raiz=x=>{while(uf[x]!==x)x=uf[x]=uf[uf[x]];return x;};
   for(let t=0;t<nt;t++){const a=W[t*3],b=W[t*3+1],c=W[t*3+2];if(a===b||b===c||a===c){if(F[t*3]||F[t*3+1]||F[t*3+2])deg++;continue;}let r=raiz(a);uf[raiz(b)]=r;r=raiz(a);uf[raiz(c)]=r;
     for(let i=0;i<3;i++){const h=t*3+i,p=W[h],s=W[t*3+(i+1)%3],lo=p<s?p:s,hi=p<s?s:p;let k=(Math.imul(lo,73856093)^Math.imul(hi,19349663));k=(k^k>>>13)&tz-1;
-      for(;;){const e=H[k];if(e<0){H[k]=h;n2[h]=1;ar++;break;}const ep=W[e],es=W[(e/3|0)*3+(e%3+1)%3];if((ep<es?ep:es)===lo&&(ep<es?es:ep)===hi){if(n2[e]===1){A[e]=h;A[h]=e;if(ep===p)inv++;}if(n2[e]<255)n2[e]++;n2[h]=0;break;}k=k+1&tz-1;}}}
+      for(;;){const e=H[k];if(e<0){H[k]=h;n2[h]=1;ar++;break;}const ep=W[e],es=W[(e/3|0)*3+(e%3+1)%3];if((ep<es?ep:es)===lo&&(ep<es?es:ep)===hi){if(n2[e]===1){A[e]=h;A[h]=e;}if(n2[e]<255)n2[e]++;n2[h]=0;break;}k=k+1&tz-1;}}}
   const cv=Math.cos((o.ang||28)*Math.PI/180);
-  for(let h=0;h<nc;h++){const t=h/3|0,op=(h%3+2)%3;if(n2[h]===1){ab++;B[t]|=9<<op;}else if(n2[h]>2){nm++;B[t]|=9<<op;}const g=A[h];if(g>=0&&g>h){const u=g/3|0,d=F[t*3]*F[u*3]+F[t*3+1]*F[u*3+1]+F[t*3+2]*F[u*3+2];if(d<cv||o.fid&&o.fid[t]!==o.fid[u]){viv++;B[t]|=1<<op;B[u]|=1<<(g%3+2)%3;}}}
+  for(let h=0;h<nc;h++){const t=h/3|0,op=(h%3+2)%3;if(n2[h]===1){ab++;B[t]|=9<<op;}else if(n2[h]>2){nm++;B[t]|=9<<op;}const g=A[h];if(n2[h]===2&&W[h]===W[g])inv++;if(g>=0&&g>h){const u=g/3|0,d=F[t*3]*F[u*3]+F[t*3+1]*F[u*3+1]+F[t*3+2]*F[u*3+2];if(d<cv||o.fid&&o.fid[t]!==o.fid[u]){viv++;B[t]|=1<<op;B[u]|=1<<(g%3+2)%3;}}}
   const oc=ocultos(P,W,A,n2,F,raiz,nv,dg,o.fondo);if(o.fondo)R.x={F,n2,oc};for(const t of oc.T)B[t]|=56;
   let cu=0;const us=new Uint8Array(nv);for(let i=0;i<nc;i++)us[W[i]]=1;for(let i=0;i<nv;i++)if(us[i]&&uf[i]===i)cu++;
   /* normales por esquina, empaquetadas en 4 bytes; el cuarto guarda las aristas */
@@ -86,14 +86,17 @@ function ocultos(P,W,A,n2,F,raiz,nv,dg,fondo){const nc=W.length,nt=nc/3,r={vn:0,
   const dx=.3713906764,dy=.5570860145,dz=.7427813527;
   for(const k of por){if(performance.now()-t0>lim*2){r.par=1;break;}let w=null;for(const t of pr.get(k)){let s=0,roza=0;const i=t*9;T.todos((P[i]+P[i+3]+P[i+6])/3,(P[i+1]+P[i+4]+P[i+7])/3,(P[i+2]+P[i+5]+P[i+8])/3,dx,dy,dz,-e,(u,d,q)=>{if(D[u]===k||D[u]<0||ab[D[u]])return;if(d<e)roza=1;s+=q;});if(!roza){w=s;break;}}
     if(w===null)continue;const s=V[k]<0?-1:1;if(s<0&&w<=0||s>0&&w<0){r.iv++;r.Br.push(k);}else if(s>0&&w>0||w>1){cr.add(k);r.Bd.push(k);}}
+  /* un cuerpo que cruza a otro y mira hacia dentro está del revés si la mayor parte de su superficie queda al aire */
+  const du=[...cr].filter(k=>V[k]<0&&!ab[k]);if(du.length&&!r.par){const q=new Map(du.map(k=>[k,[]]));for(let t=0;t<nt;t++){const l=q.get(D[t]);if(l)l.push(t);}
+    for(const[k,l]of q){let a=0,b=0;for(let j=0;j<l.length;j+=Math.max(1,l.length/32)){const i=l[j|0]*9;let s=0,roza=0;T.todos((P[i]+P[i+3]+P[i+6])/3,(P[i+1]+P[i+4]+P[i+7])/3,(P[i+2]+P[i+5]+P[i+8])/3,dx,dy,dz,-e,(u,d,o)=>{if(D[u]===k||D[u]<0||ab[D[u]])return;if(d<e)roza=1;s+=o;});if(!roza)s>0?b++:a++;}if(a>b){r.iv++;r.Br.push(k);}}}
   r.cr=cr.size;return r;}
 /* Devuelve pasa(s,t): ¿alguna arista del triángulo s atraviesa el triángulo t? e: distancia mínima a cada lado para no confundir un roce con un cruce */
 function atraviesa(P,F,A,e){
   const plano=(t,j)=>{const g=A[t*3+j];if(g<0)return false;const u=(g/3|0)*3;t*=3;return F[t]*F[u]+F[t+1]*F[u+1]+F[t+2]*F[u+2]>.999999;};
   return(s,t)=>{const i=s*9,o=t*9,nx=F[t*3],ny=F[t*3+1],nz=F[t*3+2],w=nx*P[o]+ny*P[o+1]+nz*P[o+2],d0=nx*P[i]+ny*P[i+1]+nz*P[i+2]-w,d1=nx*P[i+3]+ny*P[i+4]+nz*P[i+5]-w,d2=nx*P[i+6]+ny*P[i+7]+nz*P[i+8]-w;if(d0<=e&&d1<=e&&d2<=e||d0>=-e&&d1>=-e&&d2>=-e)return false;
     for(let j=0;j<3;j++){const a=j?j===1?d1:d2:d0,b=j?j===1?d2:d0:d1;if(!(a>e&&b<-e||a<-e&&b>e))continue;const f=a/(a-b),p=i+j*3,q=i+(j+1)%3*3,x=P[p]+(P[q]-P[p])*f-P[o],y=P[p+1]+(P[q+1]-P[p+1])*f-P[o+1],z=P[p+2]+(P[q+2]-P[p+2])*f-P[o+2],ax=P[o+3]-P[o],ay=P[o+4]-P[o+1],az=P[o+5]-P[o+2],bx=P[o+6]-P[o],by=P[o+7]-P[o+1],bz=P[o+8]-P[o+2],aa=ax*ax+ay*ay+az*az,m=ax*bx+ay*by+az*bz,bb=bx*bx+by*by+bz*bz,pa=x*ax+y*ay+z*az,pb=x*bx+y*by+z*bz,D=aa*bb-m*m;if(!(D>0))continue;
-      const u=(pa*bb-pb*m)/D,v=(pb*aa-pa*m)/D,g=1-u-v,M=1e-5;if(u<-M||v<-M||g<-M)continue;/* justo en el borde de la cara: solo cuenta si la cara sigue plana al otro lado */
-      const c=(u<M?1:0)+(v<M?1:0)+(g<M?1:0);if(c>1||c&&!plano(t,v<M?0:g<M?1:2))continue;return true;}return false;};}
+      const u=(pa*bb-pb*m)/D,v=(pb*aa-pa*m)/D,g=1-u-v,M=1e-5;if(u<-M||v<-M||g<-M)continue;/* a menos de e del borde de la cara: solo cuenta si la cara sigue plana al otro lado. Los pesos se comparan con la altura del triángulo sobre cada lado */
+      const Mu=Math.max(M,e*Math.sqrt(bb/D)),Mv=Math.max(M,e*Math.sqrt(aa/D)),Mg=Math.max(M,e*Math.sqrt((aa+bb-2*m)/D)),c=(u<Mu?1:0)+(v<Mv?1:0)+(g<Mg?1:0);if(c>1||c&&!plano(t,v<Mv?0:g<Mg?1:2))continue;return true;}return false;};}
 /* Separa los cuerpos sueltos de una malla */
 function cuerpos(W,nt){let nv=0;for(let i=0;i<W.length;i++)if(W[i]>=nv)nv=W[i]+1;const u=new Int32Array(nv);for(let i=0;i<nv;i++)u[i]=i;const r=x=>{while(u[x]!==x)x=u[x]=u[u[x]];return x;};for(let t=0;t<nt;t++){u[r(W[t*3+1])]=r(W[t*3]);u[r(W[t*3+2])]=r(W[t*3]);}
   const m=new Map(),L=[];for(let t=0;t<nt;t++){const k=r(W[t*3]);let l=m.get(k);if(!l)m.set(k,l=[]),L.push(l);l.push(t);}return L.sort((a,b)=>b.length-a.length);}
@@ -159,7 +162,9 @@ function encadena(s,tol){const k=(i)=>Math.round(s[i]/tol)+","+Math.round(s[i+1]
 
 /* ---------- Mensajes del Worker ---------- */
 const enWorker=typeof document==="undefined";
-if(enWorker){let deco=null;
+if(enWorker){let deco=null,mani=null;
+  /* Manifold solo se descarga para unir cuerpos */
+  const MANI=async()=>{if(!mani){const b="https://cdn.jsdelivr.net/npm/manifold-3d@4.0.0/",m=await(await import(b+"manifold.js")).default({locateFile:f=>b+f});m.setup();mani=m;}return mani;};
   const DECO=async k=>{if(k==="meshopt"){importScripts("https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js");await MeshoptDecoder.ready;return MeshoptDecoder;}
     const b="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/draco/";importScripts(b+"draco_wasm_wrapper.js");const D=await DracoDecoderModule({locateFile:f=>b+f});
     return(u,at,A)=>{const dc=new D.Decoder(),bf=new D.DecoderBuffer();bf.Init(new Int8Array(u.buffer,u.byteOffset,u.length),u.length);const m=new D.Mesh();if(!dc.DecodeBufferToMesh(bf,m).ok())throw Error("No se ha podido descomprimir la malla Draco.");const nv=m.num_points(),nf=m.num_faces(),x={},f=(id,k)=>{const a=dc.GetAttributeByUniqueId(m,id),r=new D.DracoFloat32Array();dc.GetAttributeFloatForAllPoints(m,a,r);const o=new Float32Array(nv*k);for(let i=0;i<o.length;i++)o[i]=r.GetValue(i);D.destroy(r);return o;};
@@ -176,6 +181,8 @@ if(enWorker){let deco=null;
     else if(op==="cuerpos"){const nt=d.P.length/9,L=cuerpos(d.W,nt);let resto=0;if(L.length>300){const q=L.splice(299);resto=q.length;L.push(q.flat());}const R=L.map(l=>{const P=new Float32Array(l.length*9),C=d.C?new Uint8Array(l.length*12):null;l.forEach((t,i)=>{P.set(d.P.subarray(t*9,t*9+9),i*9);if(C)C.set(d.C.subarray(t*12,t*12+12),i*12);});const x=topo(P,{});return{P,C,...x};});if(resto)R[299].resto=resto;env(id,R);}
     else if(op==="exporta"){const r=await Exportar.crea(d.f,d.n,d.L,(paso,f)=>postMessage({id,paso,f}));postMessage({id,r});}
     else if(op==="fondo"){const av=(paso,f)=>postMessage({id,paso,f});av("Uniendo vértices",0);const t=topo(d.P,{fondo:1});if(t.grande)throw Error("la malla es demasiado grande para revisarla");env(id,Diagnostico.analiza(d.P,t,av));}
+    else if(op==="repara"){const r=await Reparacion.repara(d.P,d.W,d.C||null,d.UV||null,d.dia,d.o,MANI,(paso,f)=>postMessage({id,paso,f})),t=r.T;delete r.T;env(id,t?{...r,T:1,N:t.N,W:t.W,A:t.A,inf:t.inf}:r);}
     else if(op==="espesor")env(id,espesor(d.P,d.dg));
     else if(op==="desvio")env(id,desvio(d.A,d.B,d.dg));
+    else throw Error("operación desconocida: "+op);
   }catch(x){postMessage({id,e:String(x&&x.message||x||"error desconocido")});}};}
