@@ -185,6 +185,7 @@ if(enWorker){let deco=null,mani=null;
     else if(op==="repara"){const r=await Reparacion.repara(d.P,d.W,d.C||null,d.UV||null,d.dia,d.o,MANI,(paso,f)=>postMessage({id,paso,f})),t=r.T;delete r.T;env(id,t?{...r,T:1,N:t.N,W:t.W,A:t.A,inf:t.inf}:r);}
     else if(op==="espesor")env(id,espesor(d.P,d.dg));
     else if(op==="informe")env(id,Informe.analiza(d.P,d.W,(paso,f)=>postMessage({id,paso,f})));
+    else if(op==="puente")env(id,Puente.prepara(d.L,(paso,f)=>postMessage({id,paso,f})));
     else if(op==="desvio")env(id,desvio(d.A,d.B,d.dg));
     else throw Error("operación desconocida: "+op);
   }catch(x){postMessage({id,e:String(x&&x.message||x||"error desconocido")});}};}
