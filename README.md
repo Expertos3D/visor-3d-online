@@ -50,8 +50,9 @@ También abre un ZIP o varios archivos a la vez.
 - No abre SLDPRT, F3D, DWG ni SKP: expórtalos a STEP, DXF o STL.
 - STEP e IGES se convierten en malla, así que las curvas se miden con una pequeña aproximación.
 - No reproduce animaciones ni muestra los textos de un DXF.
+- Un OBJ, un XYZ o un G-code cortado a medias se abre sin aviso, porque esos formatos no marcan dónde acaban. En los demás, el visor avisa o explica que el archivo está dañado.
 
-Probado en Chrome para Mac con piezas de medidas conocidas. Todavía no lo hemos comprobado en Safari, Firefox ni en un teléfono real; si algo falla, abre una incidencia.
+Probado en Mac con piezas de medidas conocidas y con archivos dañados a propósito: en Chrome, en Firefox 162 y con el motor de Safari (WebKit). Todavía no lo hemos comprobado en la propia aplicación Safari ni en un teléfono real; si algo falla, abre una incidencia.
 
 ## Usarlo en tu ordenador
 
