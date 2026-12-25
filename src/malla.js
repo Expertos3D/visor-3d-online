@@ -170,6 +170,7 @@ if(enWorker){let deco=null;
     else if(op==="monta"){d.L.avisos=d.avisos;d.L.mm=d.mm;acaba(id,d.L,d.o||{});}
     else if(op==="topo"){const t=topo(d.P,{});env(id,{P:d.P,...t});}
     else if(op==="cuerpos"){const nt=d.P.length/9,L=cuerpos(d.W,nt);let resto=0;if(L.length>300){const q=L.splice(299);resto=q.length;L.push(q.flat());}const R=L.map(l=>{const P=new Float32Array(l.length*9),C=d.C?new Uint8Array(l.length*12):null;l.forEach((t,i)=>{P.set(d.P.subarray(t*9,t*9+9),i*9);if(C)C.set(d.C.subarray(t*12,t*12+12),i*12);});const x=topo(P,{});return{P,C,...x};});if(resto)R[299].resto=resto;env(id,R);}
+    else if(op==="exporta"){const r=await Exportar.crea(d.f,d.n,d.L,(paso,f)=>postMessage({id,paso,f}));postMessage({id,r});}
     else if(op==="espesor")env(id,espesor(d.P,d.dg));
     else if(op==="desvio")env(id,desvio(d.A,d.B,d.dg));
-  }catch(x){postMessage({id,e:String(x&&x.message||x)});}};}
+  }catch(x){postMessage({id,e:String(x&&x.message||x||"error desconocido")});}};}
