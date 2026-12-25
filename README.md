@@ -6,7 +6,7 @@ Abre un modelo 3D en el navegador para **mirarlo, medirlo, cortarlo y comprobar 
 
 👉 **Úsalo online:** https://expertos3d.com/software-3d/visor-3d-online (con guía y preguntas frecuentes)
 
-El motor es propio, sobre WebGL 2 y sin bibliotecas: el visor completo ocupa **197 KB, 77 KB comprimido con gzip**.
+El motor es propio, sobre WebGL 2 y sin bibliotecas: el visor completo ocupa **239 KB, 92 KB comprimido con gzip**.
 
 ## Formatos
 
@@ -26,6 +26,7 @@ También abre un ZIP o varios archivos a la vez.
 - **Medir:** distancias, diámetros, grosor de pared, ángulos, separación entre caras y área; notas; copia y CSV.
 - **Cortar:** planos X, Y, Z o paralelos a una cara, con la sección rellena y su área; contorno en SVG o DXF a tamaño real.
 - **Revisar la malla:** lista de defectos con su gravedad, qué significan, qué hacer y dónde están en el modelo. Busca aristas abiertas, mal unidas o invertidas, cuerpos del revés o que se cruzan, superficies que se atraviesan a sí mismas, vértices compartidos o casi pegados, triángulos repetidos o sin área, restos diminutos y normales del STL que no coinciden.
+- **Reparar:** cierra agujeros sencillos, une vértices sueltos, encaja uniones en T, gira caras y cuerpos vueltos y quita triángulos repetidos, sin área y láminas sin grosor. Si lo pides, une los cuerpos que se cruzan. Trabaja con una copia: se puede alternar entre el original y la versión reparada, ver los cambios en color y guardar cualquiera de las dos. Al terminar revisa el resultado y dice qué queda pendiente.
 - **Analizar:** centro de masas, mapa de voladizos y mapa de grosor de pared.
 - **Imprimir:** cabe o no en la cama, escala, giro, apoyar en una cara, peso y coste aproximados.
 - **Comparar:** superpone dos versiones y colorea la diferencia en milímetros.
@@ -35,7 +36,8 @@ También abre un ZIP o varios archivos a la vez.
 
 ## Qué no hace
 
-- No repara mallas: señala el error y dice cómo corregirlo.
+- No arregla cualquier malla. Deja como están los agujeros muy grandes o irregulares, las láminas sin grosor, las superficies de una sola cara y las que se cruzan consigo mismas. Las tapas son lisas: no recuperan el detalle perdido. Las piezas de más de 2 millones de triángulos no se reparan.
+- Al reparar, los contactos en un punto o en una arista se separan unas micras. Un programa que una vértices con mucha tolerancia puede volver a juntarlos.
 - La revisión no ve cruces más pequeños que una cienmilésima del tamaño del modelo, caras superpuestas en un mismo plano ni cruces entre piezas distintas de un ensamblaje. Las piezas de más de 4 millones de triángulos no se revisan.
 - Una malla correcta no garantiza una buena impresión.
 - No abre SLDPRT, F3D, DWG ni SKP: expórtalos a STEP, DXF o STL.
@@ -46,13 +48,14 @@ Probado en Chrome para Mac con piezas de medidas conocidas. Todavía no lo hemos
 
 ## Usarlo en tu ordenador
 
-Descarga [`index.html`](index.html) y ábrelo en el navegador. Es un solo archivo y no necesita conexión para STL, 3MF, AMF, OBJ, PLY, OFF, DXF, G-code, XYZ, GLB ni glTF sin comprimir. Con los demás formatos descarga un lector desde jsDelivr.
+Descarga [`index.html`](index.html) y ábrelo en el navegador. Es un solo archivo y no necesita conexión para STL, 3MF, AMF, OBJ, PLY, OFF, DXF, G-code, XYZ, GLB ni glTF sin comprimir. Con los demás formatos, y para unir cuerpos al reparar, descarga un módulo desde jsDelivr.
 
 Para cambiar el código, edita los archivos de `src/` y ejecuta `python3 build.py` (legible) o `python3 build.py --min` (comprimido).
 
 - `src/lectores.js`: lectura de formatos
 - `src/malla.js`: topología, secciones, grosor y comparación (en un Worker)
 - `src/ts/diagnostico.ts`: revisión de la malla a fondo (en el Worker, en TypeScript)
+- `src/ts/reparacion.ts`: reparación de la malla (en el Worker, en TypeScript)
 - `src/ts/exportar.ts`: exportación a STL, OBJ, PLY, 3MF y GLB (en el Worker, en TypeScript)
 - `src/motor.js`: dibujo con WebGL 2
 - `src/ui.js`, `src/app.html`, `src/estilos.css`: interfaz
@@ -60,10 +63,10 @@ Para cambiar el código, edita los archivos de `src/` y ejecuta `python3 build.p
 ## Licencias
 
 - **Código** (este repositorio): licencia MIT, ver [LICENSE](LICENSE).
-- Lectores que se descargan solo cuando hacen falta, no incluidos en el repositorio: [occt-import-js](https://github.com/kovacsv/occt-import-js) 0.0.23 (LGPL 2.1) para STEP e IGES, [web-ifc](https://github.com/ThatOpen/engine_web-ifc) 0.0.77 (MPL 2.0) para IFC, [three.js](https://github.com/mrdoob/three.js) 0.187.0 (MIT) para FBX, DAE, 3DS, WRL, USDZ, 3DM y GLB con Draco, [rhino3dm](https://github.com/mcneel/rhino3dm) 8.32.1 (MIT) para 3DM y [meshoptimizer](https://github.com/zeux/meshoptimizer) 0.22.0 (MIT) para GLB con meshopt.
+- Módulos que se descargan solo cuando hacen falta, no incluidos en el repositorio: [occt-import-js](https://github.com/kovacsv/occt-import-js) 0.0.23 (LGPL 2.1) para STEP e IGES, [web-ifc](https://github.com/ThatOpen/engine_web-ifc) 0.0.77 (MPL 2.0) para IFC, [three.js](https://github.com/mrdoob/three.js) 0.187.0 (MIT) para FBX, DAE, 3DS, WRL, USDZ, 3DM y GLB con Draco, [rhino3dm](https://github.com/mcneel/rhino3dm) 8.32.1 (MIT) para 3DM, [meshoptimizer](https://github.com/zeux/meshoptimizer) 0.22.0 (MIT) para GLB con meshopt y [Manifold](https://github.com/elalish/manifold) 4.0.0 (Apache 2.0) para unir cuerpos.
 
 Hecho por [EXPERTOS3D](https://expertos3d.com), guías de impresión 3D en español.
 
 ---
 
-**EN:** Lightweight browser-based 3D viewer with its own WebGL 2 engine (77 KB gzipped, no libraries). Opens 20 formats (STL, 3MF, OBJ, STEP, IGES, G-code, GLB, FBX, IFC, DXF…), measures distances, diameters, wall thickness and angles, cuts filled cross-sections, lists mesh defects (open or non-manifold edges, self-intersections, flipped or duplicate faces) and shows where they are, maps overhangs and thin walls, compares two versions and converts to STL, 3MF, OBJ, PLY or GLB. Spanish interface. No account; your files stay in your browser. Tested in Chrome on macOS only. Online: https://expertos3d.com/software-3d/visor-3d-online
+**EN:** Lightweight browser-based 3D viewer with its own WebGL 2 engine (92 KB gzipped, no libraries). Opens 20 formats (STL, 3MF, OBJ, STEP, IGES, G-code, GLB, FBX, IFC, DXF…), measures distances, diameters, wall thickness and angles, cuts filled cross-sections, lists mesh defects (open or non-manifold edges, self-intersections, flipped or duplicate faces) and shows where they are, repairs common ones on a copy (holes, flipped faces, loose vertices, duplicates) with a before/after switch, maps overhangs and thin walls, compares two versions and converts to STL, 3MF, OBJ, PLY or GLB. Spanish interface. No account; your files stay in your browser. Tested in Chrome on macOS only. Online: https://expertos3d.com/software-3d/visor-3d-online
